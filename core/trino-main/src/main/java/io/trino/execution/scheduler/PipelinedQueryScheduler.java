@@ -821,6 +821,7 @@ public class PipelinedQueryScheduler
         private final QueryStateMachine queryStateMachine;
         private final SplitSchedulerStats schedulerStats;
         private final StageManager stageManager;
+        // executionSchedule和stageSchedulers都是由stageExecutions.values()生成的
         private final ExecutionSchedule executionSchedule;
         private final Map<StageId, StageScheduler> stageSchedulers;
         private final Map<StageId, StageExecution> stageExecutions;
@@ -1255,6 +1256,7 @@ public class PipelinedQueryScheduler
 
             try (SetThreadName ignored = new SetThreadName("Query-%s", queryStateMachine.getQueryId())) {
                 stageSchedulers.values().forEach(StageScheduler::start);
+                // executionSchedule是all-at-once或phased的stage调度器，里面存了stageSchedulers.values()
                 while (!executionSchedule.isFinished()) {
                     List<ListenableFuture<Void>> blockedStages = new ArrayList<>();
                     StagesScheduleResult stagesScheduleResult = executionSchedule.getStagesToSchedule();

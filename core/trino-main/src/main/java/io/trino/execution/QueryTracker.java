@@ -155,6 +155,7 @@ public class QueryTracker<T extends TrackedQuery>
     public Optional<T> tryGetQuery(QueryId queryId)
     {
         requireNonNull(queryId, "queryId is null");
+        // 在io.trino.dispatcher.DispatchManager.queryCreated中添加
         return Optional.ofNullable(queries.get(queryId));
     }
 
