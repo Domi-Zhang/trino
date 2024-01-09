@@ -327,6 +327,7 @@ public class PipelinedStageExecution
 
         task.start();
 
+        // 通知parentStage当前task已创建，特别注意childStage是parentStage的source，数据流向是从下往上的
         taskLifecycleListener.taskCreated(stage.getFragment().getId(), task);
 
         // update output buffers

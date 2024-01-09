@@ -273,6 +273,7 @@ public final class HttpRemoteTask
             this.span = createSpanBuilder("remote-task", stageSpan).startSpan();
             this.stats = stats;
 
+            // initialSplits就是tableScanNode的分区数，目前看到只有root为tableScan的planFragment才会有
             for (Entry<PlanNodeId, Split> entry : initialSplits.entries()) {
                 ScheduledSplit scheduledSplit = new ScheduledSplit(nextSplitId.getAndIncrement(), entry.getKey(), entry.getValue());
                 pendingSplits.put(entry.getKey(), scheduledSplit);
@@ -294,6 +295,8 @@ public final class HttpRemoteTask
 
             int pendingSourceSplitCount = 0;
             long pendingSourceSplitsWeight = 0;
+            // getPartitionedSources表示整个planFragment的分区数，
+            // 可能存在于root为TopNNode的这个fragment中(TopNNode->FilterNode->ScanNode)
             for (PlanNodeId planNodeId : planFragment.getPartitionedSources()) {
                 Collection<Split> tableScanSplits = initialSplits.get(planNodeId);
                 if (!tableScanSplits.isEmpty()) {
@@ -773,6 +776,7 @@ public final class HttpRemoteTask
 
         updateErrorTracker.startRequest();
 
+        // TODO: 发送到哪个节点是怎么决定的？可能的入口在HttpLocationFactory#createLocalTaskLocation
         ListenableFuture<JsonResponse<TaskInfo>> future = httpClient.executeAsync(request, createFullJsonResponseHandler(taskInfoCodec));
         checkState(currentRequest.getAndSet(future) == null, "There should be no previous request running");
 
